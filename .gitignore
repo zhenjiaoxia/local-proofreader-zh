@@ -1,0 +1,6 @@
+runtime/
+model/
+extension/local-key.json
+__pycache__/
+*.part
+.venv/
