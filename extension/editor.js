@@ -4,7 +4,7 @@
   const ui = host.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
     aside{position:absolute;right:12px;bottom:12px;box-sizing:border-box;width:min(248px,calc(100vw - 24px));max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;background:#fffefa;color:#253b35;border:1px solid #cddbd3;border-radius:16px;padding:12px;box-shadow:0 8px 32px #142f251f,0 2px 6px #142f2510;pointer-events:auto;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;text-align:left;color-scheme:light}
-    header{display:flex;align-items:center;gap:8px}
+    header{cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;gap:8px}
     .seal{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#205949;color:white;font:600 17px/1 "Songti SC",SimSun,serif}
     strong{font-size:14px;letter-spacing:.04em}
     button{font:inherit;cursor:pointer;color:inherit}
@@ -24,6 +24,35 @@
   document.documentElement.append(host);
   const panel = ui.querySelector('aside'), status = ui.querySelector('[role=status]');
   const list = ui.querySelector('#list'), marks = ui.querySelector('section');
+  const handle = ui.querySelector('header');
+  handle.title = '拖动标题栏可移动校对窗';
+  let position = null;
+  let drag = null;
+  function fitPanel() {
+    if (!position || panel.hidden) return;
+    const x = Math.max(0, Math.min(position.x, innerWidth - panel.offsetWidth));
+    const y = Math.max(0, Math.min(position.y, innerHeight - panel.offsetHeight));
+    Object.assign(panel.style, {left:x+'px', top:y+'px', right:'auto', bottom:'auto'});
+  }
+  handle.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary || e.target.closest('button')) return;
+    const rect = panel.getBoundingClientRect();
+    drag = {id:e.pointerId, dx:e.clientX-rect.left, dy:e.clientY-rect.top};
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.style.cursor = 'grabbing';
+  });
+  handle.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    position = {x:e.clientX-drag.dx, y:e.clientY-drag.dy};
+    fitPanel();
+  });
+  handle.addEventListener('lostpointercapture', () => {
+    drag = null;
+    handle.style.cursor = '';
+  });
+  new ResizeObserver(fitPanel).observe(panel);
+  window.addEventListener('resize', fitPanel);
   let field, timer, generation = 0, composing = false, results = [], checked = '';
   function editable(event) {
     const el = event.composedPath()[0];
