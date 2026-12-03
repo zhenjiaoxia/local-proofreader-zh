@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "中文发布校对",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "在本机检查中文输入，点击建议后修改。",
   "host_permissions": ["http://127.0.0.1:18743/*"],
   "background": {"service_worker": "worker.js"},

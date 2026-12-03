@@ -4,7 +4,8 @@
   const ui = host.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
     aside{position:absolute;right:12px;bottom:12px;box-sizing:border-box;width:min(248px,calc(100vw - 24px));max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;background:#fffefa;color:#253b35;border:1px solid #cddbd3;border-radius:16px;padding:12px;box-shadow:0 8px 32px #142f251f,0 2px 6px #142f2510;pointer-events:auto;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;text-align:left;color-scheme:light}
-    header{cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;gap:8px}
+    aside{cursor:grab;user-select:none} header{cursor:inherit;touch-action:none;user-select:none;display:flex;align-items:center;gap:8px}
+    .drag-hint{font-size:11px;color:#52685e;margin-left:0} [role=status]{touch-action:none}
     .seal{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#205949;color:white;font:600 17px/1 "Songti SC",SimSun,serif}
     strong{font-size:14px;letter-spacing:.04em}
     button{font:inherit;cursor:pointer;color:inherit}
@@ -20,12 +21,12 @@
     .arrow{color:#738276}
     small{margin-left:auto;color:#4c6958;font-size:11px}
     i{position:absolute;border-bottom:2px dotted #ce1d36;pointer-events:none}
-    </style><section></section><aside hidden aria-label="中文校对"><header><span class="seal" aria-hidden="true">校</span><strong>中文校对</strong><button id="check">重新检查</button></header><span role="status"></span><div id="list"></div></aside>`;
+    </style><section></section><aside hidden aria-label="中文校对"><header><span class="seal" aria-hidden="true">校</span><strong>中文校对</strong><small class="drag-hint">⠿ 拖动</small><button id="check">重新检查</button></header><span role="status"></span><div id="list"></div></aside>`;
   document.documentElement.append(host);
   const panel = ui.querySelector('aside'), status = ui.querySelector('[role=status]');
   const list = ui.querySelector('#list'), marks = ui.querySelector('section');
-  const handle = ui.querySelector('header');
-  handle.title = '拖动标题栏可移动校对窗';
+  const handle = panel;
+  handle.title = '按住空白处或标题拖动';
   let position = null;
   let drag = null;
   function fitPanel() {
